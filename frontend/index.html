@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATLAS — Adaptive Web Intelligence Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Overlay -->
+    <div id="mobileOverlay" class="mobile-overlay" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Conversations and Settings">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+              <polygon points="15.5,8.5 13.2,13.2 8.5,15.5 10.8,10.8" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">ATLAS</div>
+            <div class="brand-sub">Adaptive Web Intelligence</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" title="Close sidebar" aria-label="Close sidebar">
+          &times;
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="newChatBtn" class="btn-primary full-width">
+          <span>+</span> New Research Session
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">Conversation History</div>
+      <nav id="conversationList" class="conversation-list" aria-label="Saved conversations">
+        <div class="empty-history">Loading conversations...</div>
+      </nav>
+
+      <div class="sidebar-settings">
+        <div class="settings-header">
+          <span>System &amp; Settings</span>
+          <span id="healthBadge" class="status-dot-label">Checking...</span>
+        </div>
+        <div class="settings-grid">
+          <div class="setting-row">
+            <span class="setting-key">Model</span>
+            <span id="settingModel" class="setting-val mono">—</span>
+          </div>
+          <div class="setting-row">
+            <span class="setting-key">Gemini API</span>
+            <span id="settingGemini" class="setting-val">—</span>
+          </div>
+          <div class="setting-row">
+            <span class="setting-key">Tavily Search</span>
+            <span id="settingTavily" class="setting-val">—</span>
+          </div>
+          <div class="setting-row">
+            <span class="setting-key">Search Budget</span>
+            <span id="settingBudget" class="setting-val mono">—</span>
+          </div>
+        </div>
+        <label class="toggle-row">
+          <input type="checkbox" id="streamToggle" checked />
+          <span>Stream live research steps</span>
+        </label>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-pane">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" title="Open sidebar" aria-label="Open sidebar">
+            &#9776;
+          </button>
+          <div>
+            <h1 id="activeChatTitle" class="chat-title">New Research</h1>
+            <div id="activeChatMeta" class="chat-subtitle">Evidence-driven autonomous research assistant</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button id="toggleInspectorBtn" class="btn-secondary">
+            <span>Evidence &amp; Sources</span>
+            <span id="inspectorCountPill" class="pill-count">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Research Status Bar -->
+      <div id="liveProgressBar" class="live-progress hidden" role="status" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <div class="live-progress-text">
+          <span id="livePhaseBadge" class="phase-badge">PLANNING</span>
+          <span id="liveProgressMsg">Analyzing your question...</span>
+        </div>
+        <span id="liveIterationBadge" class="iteration-badge"></span>
+      </div>
+
+      <!-- Messages / Welcome Scroll Area -->
+      <section id="chatScroll" class="chat-scroll">
+        <div id="welcomeScreen" class="welcome-screen">
+          <div class="welcome-hero">
+            <div class="welcome-badge">Adaptive Research Engine + Evidence Ledger</div>
+            <h2>Ask complex questions. Verify every claim.</h2>
+            <p>
+              ATLAS decomposes multi-part questions, executes targeted Tavily web searches,
+              cross-checks sources for contradictions, and builds a transparent Evidence Ledger
+              with clickable citations.
+            </p>
+          </div>
+
+          <div class="suggestions-label">Suggested Research Questions</div>
+          <div id="suggestionsGrid" class="suggestions-grid">
+            <button class="suggestion-card" data-query="Compare the current battery energy density and charging speeds of solid-state EV batteries versus lithium-iron-phosphate (LFP) batteries, noting any conflicting timelines for mass commercialization.">
+              <div class="suggestion-tag">Multi-Source Comparison</div>
+              <div class="suggestion-text">Solid-state vs. LFP EV batteries: energy density, charging speeds, and commercialization timeline disputes</div>
+            </button>
+            <button class="suggestion-card" data-query="What does recent clinical evidence say about ultra-processed foods and metabolic health, and where do nutrition researchers disagree?">
+              <div class="suggestion-tag">Conflict Detection</div>
+              <div class="suggestion-text">Ultra-processed foods and metabolic health: verified evidence vs. ongoing scientific disagreements</div>
+            </button>
+            <button class="suggestion-card" data-query="How do Python 3.13 free-threaded mode (no-GIL) and PyPy compare in real-world CPU-bound benchmarks and ecosystem compatibility?">
+              <div class="suggestion-tag">Technical Evaluation</div>
+              <div class="suggestion-text">Python 3.13 free-threaded mode (no-GIL) vs. PyPy: benchmarks and ecosystem trade-offs</div>
+            </button>
+            <button class="suggestion-card" data-query="What are the latest global solar and wind capacity additions in 2025-2026, and do IEA and independent energy trackers report different figures?">
+              <div class="suggestion-tag">Date-Aware Verification</div>
+              <div class="suggestion-text">Global solar &amp; wind capacity additions: comparing IEA and independent tracker figures</div>
+            </button>
+          </div>
+        </div>
+
+        <div id="messagesContainer" class="messages-container hidden"></div>
+      </section>
+
+      <!-- Error Banner -->
+      <div id="errorBanner" class="error-banner hidden" role="alert">
+        <span id="errorBannerText"></span>
+        <button id="dismissErrorBtn" class="icon-btn" aria-label="Dismiss error">&times;</button>
+      </div>
+
+      <!-- Composer -->
+      <footer class="composer-wrap">
+        <form id="chatForm" class="composer-form">
+          <textarea
+            id="chatInput"
+            class="composer-input"
+            rows="1"
+            placeholder="Ask a complex research question or follow up on previous findings..."
+            aria-label="Research question"
+          ></textarea>
+          <button id="sendBtn" type="submit" class="btn-send" title="Send message">
+            <span>Research</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+            </svg>
+          </button>
+        </form>
+        <div class="composer-hint">
+          Press <kbd>Enter</kbd> to send &middot; <kbd>Shift + Enter</kbd> for newline &middot; Grounded via Gemini &amp; Tavily
+        </div>
+      </footer>
+    </main>
+
+    <!-- Right Research Inspector Panel -->
+    <aside id="inspectorPane" class="inspector-pane" aria-label="Research Activity, Evidence Ledger, and Sources">
+      <div class="inspector-header">
+        <div class="inspector-tabs" role="tablist">
+          <button class="tab-btn active" data-tab="activity" role="tab" aria-selected="true">Activity</button>
+          <button class="tab-btn" data-tab="ledger" role="tab" aria-selected="false">
+            Evidence <span id="ledgerCountBadge" class="tab-badge">0</span>
+          </button>
+          <button class="tab-btn" data-tab="sources" role="tab" aria-selected="false">
+            Sources <span id="sourcesCountBadge" class="tab-badge">0</span>
+          </button>
+        </div>
+        <button id="closeInspectorBtn" class="icon-btn tablet-only" title="Close panel" aria-label="Close inspector">
+          &times;
+        </button>
+      </div>
+
+      <div class="inspector-body">
+        <!-- Tab 1: Research Activity -->
+        <section id="tab-activity" class="tab-panel active">
+          <div id="activityEmpty" class="inspector-empty">
+            <p>Research planning steps, web queries, and evaluation loops will appear here.</p>
+          </div>
+          <div id="activityContent" class="hidden"></div>
+        </section>
+
+        <!-- Tab 2: Evidence Ledger -->
+        <section id="tab-ledger" class="tab-panel">
+          <div id="ledgerEmpty" class="inspector-empty">
+            <p>Claim-level verification statuses (Supported, Conflicting, Insufficient evidence, Unverified) will populate here.</p>
+          </div>
+          <div id="ledgerContent" class="hidden"></div>
+        </section>
+
+        <!-- Tab 3: Sources -->
+        <section id="tab-sources" class="tab-panel">
+          <div id="sourcesEmpty" class="inspector-empty">
+            <p>Collected web sources with domains, snippets, and clickable URLs will appear here.</p>
+          </div>
+          <div id="sourcesContent" class="hidden"></div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/js/chat.js"></script>
+  <script src="/js/research.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
